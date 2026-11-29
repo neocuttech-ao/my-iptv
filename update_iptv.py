@@ -144,7 +144,8 @@ class Channel:
                 parts.append(f'{k}="{self.attrs[k]}"')
         parts.append(f'group-title="{self.group_ru}"')  # group_ru задаётся в main()
         extinf = " ".join(parts) + "," + self.name
-        return "\n".join([extinf, *self.opts, self.url])
+        # #EXTGRP дублирует group-title: часть плееров читает только его
+        return "\n".join([extinf, f"#EXTGRP:{self.group_ru}", *self.opts, self.url])
 
 
 def parse_m3u(text, lang=""):
