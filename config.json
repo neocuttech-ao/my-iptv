@@ -1,0 +1,21 @@
+{
+  "sources": [
+    "https://iptv-org.github.io/iptv/languages/rus.m3u",
+    "https://iptv-org.github.io/iptv/countries/ru.m3u",
+    "https://iptv-org.github.io/iptv/languages/eng.m3u"
+  ],
+  "output": "playlist.m3u",
+  "report": "report.md",
+  "timeout": 10,
+  "concurrency": 40,
+  "retries": 1,
+  "min_channels": 30,
+  "min_ratio_vs_previous": 0.5,
+  "include_groups": [],
+  "exclude_groups": [
+    "XXX",
+    "Adult"
+  ],
+  "exclude_name_regex": "",
+  "epg_url": ""
+}
