@@ -351,7 +351,7 @@ async def check_hls(c, text, base_url, depth=0):
     st, _, data, _, clen = await c.get(seg, limit)
     elapsed = max(time.monotonic() - t0, 0.01)
     if st not in (200, 206) or len(data) < 188:
-        return False, f"сегмент: HTTP {st}, {len(data)} байт"
+        return False, f"сегмент: HTTP {st}" if st not in (200, 206) else "сегмент пустой"
     if time.monotonic() - c.started > c.cfg["max_startup_seconds"]:
         return False, "долго запускается"
 
@@ -547,6 +547,10 @@ async def main():
                   "оставлена предыдущая версия.", ""]
     lines += ["## Почему отсеяны", "", "| Причина | Каналов |", "|---|---|",
               *[f"| {r} | {n} |" for r, n in sorted(reasons.items(), key=lambda x: -x[1])]]
+    ru_dead = sorted((c for c in dead if c.lang in main_langs), key=lambda c: (c.chno, c.name.lower()))
+    lines += ["", "## Русские каналы, которые не прошли проверку", "",
+              "| Канал | Причина | Ссылка |", "|---|---|---|",
+              *[f"| {c.name} | {c.reason} | `{c.url[:100]}` |" for c in ru_dead]]
     (BASE / cfg["report"]).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     if too_few:
