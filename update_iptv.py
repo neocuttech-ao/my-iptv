@@ -433,10 +433,11 @@ async def check_all(session, channels, cfg):
         retry = [c for c in dead if network_fail(c)]
         if not retry:
             break
+        rest = [c for c in dead if not network_fail(c)]
         await asyncio.sleep(5)
         res = await asyncio.gather(*(one(c) for c in retry))
         alive += [c for c, ok in zip(retry, res) if ok]
-        dead = [c for c in dead if not network_fail(c)] + [c for c, ok in zip(retry, res) if not ok]
+        dead = rest + [c for c, ok in zip(retry, res) if not ok]
     return alive, dead
 
 
