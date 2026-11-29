@@ -32,6 +32,91 @@
     }
   ],
   "output": "playlist.m3u",
+  "pinned": [
+    {
+      "name": "Первый канал",
+      "ids": [
+        "channelone.ru"
+      ]
+    },
+    {
+      "name": "Первый канал Евразия",
+      "ids": [
+        "channeloneeurasia.kz"
+      ]
+    },
+    {
+      "name": "Первый канал СНГ",
+      "ids": [
+        "channelonecis.ru"
+      ]
+    },
+    {
+      "name": "ТНТ",
+      "ids": [
+        "tnt.ru"
+      ]
+    },
+    {
+      "name": "СТС",
+      "ids": [
+        "sts.ru"
+      ]
+    },
+    {
+      "name": "Пятница!",
+      "ids": [
+        "friday.ru",
+        "pyatnitsa.ru"
+      ]
+    },
+    {
+      "name": "Суббота!",
+      "ids": [
+        "subbota.ru"
+      ]
+    },
+    {
+      "name": "Евроспорт 1",
+      "ids": [
+        "eurosport1.fr"
+      ],
+      "variant": "russia"
+    },
+    {
+      "name": "Евроспорт 2",
+      "ids": [
+        "eurosport2.fr"
+      ],
+      "variant": "russia"
+    },
+    {
+      "name": "Fox",
+      "ids": [
+        "fox.ru"
+      ]
+    },
+    {
+      "name": "Fox Life",
+      "ids": [
+        "foxlife.ru"
+      ]
+    },
+    {
+      "name": "Da Vinci",
+      "ids": [
+        "davinci.ru"
+      ]
+    }
+  ],
+  "pinned_soft_fail": [
+    "HTTP 403",
+    "таймаут",
+    "ошибка соединения",
+    "медленно",
+    "долго",
+    "HTTP 5"
+  ],
   "main_langs": [
     "ru"
   ],

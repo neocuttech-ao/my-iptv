@@ -42,6 +42,25 @@ DEFAULT_CONFIG = {
         {"url": "https://iptv-org.github.io/iptv/languages/eng.m3u", "lang": "other"},
     ],
     "output": "playlist.m3u",
+    # Закреплённые каналы: всегда первыми в «На русском», в этом порядке.
+    # ids — tvg-id без части после "@". Если ни одна ссылка не прошла проверку,
+    # канал всё равно добавляется (до 2 ссылок), когда отказ похож на гео-блок
+    # или перегрузку сервера: из России или с другого провайдера он может открыться.
+    "pinned": [
+        {"name": "Первый канал", "ids": ["channelone.ru"]},
+        {"name": "Первый канал Евразия", "ids": ["channeloneeurasia.kz"]},
+        {"name": "Первый канал СНГ", "ids": ["channelonecis.ru"]},
+        {"name": "ТНТ", "ids": ["tnt.ru"]},
+        {"name": "СТС", "ids": ["sts.ru"]},
+        {"name": "Пятница!", "ids": ["friday.ru", "pyatnitsa.ru"]},
+        {"name": "Суббота!", "ids": ["subbota.ru"]},
+        {"name": "Евроспорт 1", "ids": ["eurosport1.fr"], "variant": "russia"},
+        {"name": "Евроспорт 2", "ids": ["eurosport2.fr"], "variant": "russia"},
+        {"name": "Fox", "ids": ["fox.ru"]},
+        {"name": "Fox Life", "ids": ["foxlife.ru"]},
+        {"name": "Da Vinci", "ids": ["davinci.ru"]},
+    ],
+    "pinned_soft_fail": ["HTTP 403", "таймаут", "ошибка соединения", "медленно", "долго", "HTTP 5"],
     "main_langs": ["ru"],
     "group_main": "На русском",
     "group_other": "Остальные",
@@ -103,7 +122,7 @@ ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 
 class Channel:
     __slots__ = ("extinf", "opts", "url", "name", "group", "headers", "reason",
-                 "lang", "attrs", "quality", "geo", "group_ru", "key", "speed", "chno")
+                 "lang", "attrs", "quality", "geo", "group_ru", "key", "speed", "chno", "variant", "pinned")
 
     def __init__(self, extinf, opts, url, lang=""):
         self.extinf = extinf
@@ -120,13 +139,16 @@ class Channel:
         first = self.group.split(";")[0].strip().lower()
         self.group_ru = GROUP_MAP.get(first, "Разное")
         self.speed = 0.0
+        self.pinned = -1
         try:
             self.chno = int(attrs.get("tvg-chno", "") or 9999)
         except ValueError:
             self.chno = 9999
         clean = CIRCLED_RE.sub("", TAG_RE.sub("", self.name)).strip() or self.name
         self.name = clean
-        tid = attrs.get("tvg-id", "").split("@")[0].lower()
+        full_id = attrs.get("tvg-id", "").lower()
+        self.variant = full_id.split("@")[1] if "@" in full_id else ""
+        tid = full_id.split("@")[0]
         self.key = tid or re.sub(r"\W+", "", clean.lower())
         self.headers = {"User-Agent": DEFAULT_UA}
         for o in opts:
@@ -302,9 +324,13 @@ def ts_has_audio(data):
                 if stype == 0x06:
                     d = k + 5
                     while d + 2 <= k + 5 + es_len:
-                        if sec[d] in TS_AUDIO_DESCR:
+                        tag, ln = sec[d], sec[d + 1]
+                        body = sec[d + 2:d + 2 + ln]
+                        if tag in TS_AUDIO_DESCR or tag == 0x0A:  # 0x0A — язык звуковой дорожки
                             return True
-                        d += 2 + sec[d + 1]
+                        if tag == 0x05 and body[:4] in (b"AC-3", b"EAC3", b"DTS1", b"DTS2", b"Opus"):
+                            return True
+                        d += 2 + ln
                 k += 5 + es_len
     return False if found_pmt else None
 
@@ -492,6 +518,29 @@ async def main():
 
     print(f"Рабочих: {len(alive)}, нерабочих: {len(dead)}")
 
+    # Закреплённые каналы
+    pinned_out, pin_status = [], []
+    for idx, pin in enumerate(cfg.get("pinned", [])):
+        ids = set(pin["ids"])
+        match = lambda c: c.key in ids and (not pin.get("variant") or c.variant == pin["variant"])
+        ok = sorted([c for c in alive if match(c)], key=lambda c: (-c.quality, -c.speed))
+        bad = [c for c in dead if match(c)
+               and any(c.reason.startswith(x) for x in cfg["pinned_soft_fail"])]
+        if ok:
+            chosen, status = ok[:1], "работает"
+        elif bad:
+            chosen, status = bad[:2], "не проверен (с GitHub не открылся: " + bad[0].reason + ")"
+        elif any(match(c) for c in dead):
+            chosen, status = [], "в источниках только нерабочие ссылки"
+        else:
+            chosen, status = [], "нет в открытых источниках"
+        for n, c in enumerate(chosen):
+            c.name = pin["name"] + (" (запасной)" if n else "")
+            c.lang, c.pinned = cfg["main_langs"][0], idx
+        pinned_out += chosen
+        pin_status.append((pin["name"], status))
+        alive = [c for c in alive if not match(c)]
+
     # Один канал — одна строка: оставляем самое высокое качество
     if cfg["dedupe"]:
         main_keys = {c.key for c in alive if c.lang in cfg["main_langs"]}
@@ -517,6 +566,7 @@ async def main():
     # сначала «На русском», внутри: федеральные по номеру кнопки, затем по жанрам и имени
     alive.sort(key=lambda c: (c.lang not in main_langs, not c.key.endswith(".ru"), c.chno,
                               GROUP_ORDER.get(c.group_ru, 99), c.name.lower()))
+    alive = pinned_out + alive  # закреплённые — в самом начале
     main = [c for c in alive if c.lang in main_langs]
     for c in alive:
         c.group_ru = cfg["group_main"] if c.lang in main_langs else cfg["group_other"]
@@ -543,6 +593,9 @@ async def main():
         f"Русских каналов в прошлый раз: {prev}.",
         "",
         f"Папка «{cfg['group_main']}»: **{len(main)}**, папка «{cfg['group_other']}»: **{len(alive) - len(main)}**.",
+        "",
+        "## Закреплённые каналы", "", "| Канал | Состояние |", "|---|---|",
+        *[f"| {n} | {st} |" for n, st in pin_status],
         "",
         f"## {cfg['group_main']}",
         "",
