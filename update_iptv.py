@@ -94,6 +94,7 @@ for _en, _ru in GROUPS_RU:
     GROUP_ORDER.setdefault(_ru, len(GROUP_ORDER))
 
 QUALITY_RE = re.compile(r"\((\d{3,4})[pi]\)")
+CYR_RE = re.compile("[\u0400-\u04ff]")
 CIRCLED_RE = re.compile("[\u24b6-\u24e9]")
 TAG_RE = re.compile(r"\s*(\(\d{3,4}[pi]\)|\[[^\]]*\])")
 
@@ -493,9 +494,11 @@ async def main():
     # Один канал — одна строка: оставляем самое высокое качество
     if cfg["dedupe"]:
         main_keys = {c.key for c in alive if c.lang in cfg["main_langs"]}
-        chno = {}
+        chno, cyr_name = {}, {}
         for c in alive:
             chno[c.key] = min(chno.get(c.key, 9999), c.chno)
+            if CYR_RE.search(c.name) and c.key not in cyr_name:
+                cyr_name[c.key] = c.name
         best = {}
         for c in alive:
             if c.key in main_keys:
@@ -505,11 +508,13 @@ async def main():
             if b is None or (c.quality, c.speed) > (b.quality, b.speed):
                 best[c.key] = c
         alive = list(best.values())
+        for c in alive:
+            c.name = cyr_name.get(c.key, c.name)  # «Россия 1» лучше, чем «Russia-1»
         print(f"После удаления дублей: {len(alive)}")
 
     main_langs = set(cfg["main_langs"])
     # сначала «На русском», внутри: федеральные по номеру кнопки, затем по жанрам и имени
-    alive.sort(key=lambda c: (c.lang not in main_langs, c.chno,
+    alive.sort(key=lambda c: (c.lang not in main_langs, not c.key.endswith(".ru"), c.chno,
                               GROUP_ORDER.get(c.group_ru, 99), c.name.lower()))
     main = [c for c in alive if c.lang in main_langs]
     for c in alive:
