@@ -54,12 +54,10 @@ DEFAULT_CONFIG = {
         {"name": "СТС", "ids": ["sts.ru"]},
         {"name": "Пятница!", "ids": ["friday.ru", "pyatnitsa.ru"]},
         {"name": "Суббота!", "ids": ["subbota.ru"]},
-        {"name": "Евроспорт 1", "ids": ["eurosport1.fr"], "variant": "russia"},
-        {"name": "Евроспорт 2", "ids": ["eurosport2.fr"], "variant": "russia"},
-        {"name": "Fox", "ids": ["fox.ru"]},
-        {"name": "Fox Life", "ids": ["foxlife.ru"]},
-        {"name": "Da Vinci", "ids": ["davinci.ru"]},
     ],
+    # Платные каналы: в открытых списках у них только неофициальные рестримы — не берём.
+    "exclude_ids": ["eurosport1.fr", "eurosport2.fr", "fox.ru", "foxlife.ru", "davinci.ru",
+                    "davinciasia.de"],
     "pinned_soft_fail": ["HTTP 403", "таймаут", "ошибка соединения", "медленно", "долго", "HTTP 5"],
     "main_langs": ["ru"],
     "group_main": "На русском",
@@ -197,6 +195,8 @@ def keep(ch, cfg):
             return False
     banned = {g.lower() for g in cfg["exclude_groups"]}
     if banned.intersection(groups):
+        return False
+    if ch.key in set(cfg.get("exclude_ids", [])):
         return False
     if cfg["drop_geo_blocked"] and ch.geo:
         return False

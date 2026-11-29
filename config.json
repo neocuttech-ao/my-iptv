@@ -75,39 +75,15 @@
       "ids": [
         "subbota.ru"
       ]
-    },
-    {
-      "name": "Евроспорт 1",
-      "ids": [
-        "eurosport1.fr"
-      ],
-      "variant": "russia"
-    },
-    {
-      "name": "Евроспорт 2",
-      "ids": [
-        "eurosport2.fr"
-      ],
-      "variant": "russia"
-    },
-    {
-      "name": "Fox",
-      "ids": [
-        "fox.ru"
-      ]
-    },
-    {
-      "name": "Fox Life",
-      "ids": [
-        "foxlife.ru"
-      ]
-    },
-    {
-      "name": "Da Vinci",
-      "ids": [
-        "davinci.ru"
-      ]
     }
+  ],
+  "exclude_ids": [
+    "eurosport1.fr",
+    "eurosport2.fr",
+    "fox.ru",
+    "foxlife.ru",
+    "davinci.ru",
+    "davinciasia.de"
   ],
   "pinned_soft_fail": [
     "HTTP 403",
