@@ -7,5 +7,5 @@ cd "$(dirname "$0")"
 .venv/bin/pip install -q -r requirements.txt
 git pull -q --rebase
 .venv/bin/python update_iptv.py
-git add playlist.m3u report.md
+git add playlist.m3u report.md state.json
 git diff --cached --quiet || { git commit -qm "Local update $(date +'%Y-%m-%d %H:%M')"; git push -q; }

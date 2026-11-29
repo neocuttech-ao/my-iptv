@@ -30,20 +30,34 @@ BASE = Path(__file__).resolve().parent
 
 DEFAULT_CONFIG = {
     # Только открытые легальные источники. Можно добавить свои ссылки на .m3u.
+    # Все источники бесплатные и открытые.
+    # lang "ru" — канал попадает в папку «На русском», иначе в «Остальные».
+    # lang_by_group — язык по группе источника (у Free-TV группы — это страны).
     "sources": [
-        "https://iptv-org.github.io/iptv/languages/rus.m3u",
-        "https://iptv-org.github.io/iptv/countries/ru.m3u",
-        "https://iptv-org.github.io/iptv/languages/eng.m3u",
+        {"url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+         "lang": "other", "lang_by_group": {"Russia": "ru", "Belarus": "ru"},
+         "only_groups": ["Russia", "Belarus", "UK", "USA", "News", "Canada", "Australia", "Ireland"]},
+        {"url": "https://iptv-org.github.io/iptv/languages/rus.m3u", "lang": "ru"},
+        {"url": "https://iptv-org.github.io/iptv/countries/ru.m3u", "lang": "ru"},
+        {"url": "https://iptv-org.github.io/iptv/languages/eng.m3u", "lang": "other"},
     ],
     "output": "playlist.m3u",
+    "main_langs": ["ru"],
+    "group_main": "На русском",
+    "group_other": "Остальные",
+    "dedupe": True,                    # один канал = одна строка (лучшее качество)
+    "max_startup_seconds": 8,          # дольше — канал «долго грузится»
+    "min_speed_ratio": 1.5,            # сегмент должен качаться в 1.5 раза быстрее, чем длится
+    "max_segment_bytes": 3_000_000,    # сколько байт сегмента качать для замера
     "report": "report.md",
-    "timeout": 10,           # секунд на один запрос
+    "timeout": 12,           # секунд на один запрос
     "concurrency": 40,       # одновременных проверок
     "retries": 1,            # повторных попыток для упавших
     "min_channels": 30,      # меньше — значит что-то сломалось, файл не трогаем
     "min_ratio_vs_previous": 0.5,  # и не меньше половины от прошлого запуска
     "include_groups": [],    # например ["News", "Movies"]; пусто = все
     "exclude_groups": ["XXX", "Adult"],
+    "drop_geo_blocked": True,  # каналы с пометкой [Geo-blocked] обычно не открываются на ТВ
     "exclude_name_regex": "",  # например "(?i)radio"
     "epg_url": "",           # ссылка на телепрограмму XMLTV, если есть
 }
@@ -62,19 +76,57 @@ def load_config():
 
 # ---------- разбор M3U ----------
 
+# Порядок и русские названия групп в OTTPlayer
+GROUPS_RU = [
+    ("General", "Общие"), ("News", "Новости"), ("Movies", "Кино"), ("Series", "Сериалы"),
+    ("Kids", "Детские"), ("Animation", "Мультфильмы"), ("Family", "Семейные"),
+    ("Sports", "Спорт"), ("Documentary", "Познавательные"), ("Science", "Познавательные"),
+    ("Education", "Познавательные"), ("Travel", "Путешествия"), ("Outdoor", "Путешествия"),
+    ("Entertainment", "Развлекательные"), ("Comedy", "Юмор"), ("Music", "Музыка"),
+    ("Classic", "Ретро"), ("Culture", "Культура"), ("Lifestyle", "Стиль жизни"),
+    ("Cooking", "Кулинария"), ("Auto", "Авто"), ("Business", "Бизнес"), ("Weather", "Погода"),
+    ("Relax", "Релакс"), ("Legislative", "Власть"), ("Religious", "Религия"),
+    ("Shop", "Магазины"), ("Undefined", "Разное"), ("", "Разное"),
+]
+GROUP_MAP = {en.lower(): ru for en, ru in GROUPS_RU}
+GROUP_ORDER = {}
+for _en, _ru in GROUPS_RU:
+    GROUP_ORDER.setdefault(_ru, len(GROUP_ORDER))
+
+QUALITY_RE = re.compile(r"\((\d{3,4})[pi]\)")
+CIRCLED_RE = re.compile("[\u24b6-\u24e9]")
+TAG_RE = re.compile(r"\s*(\(\d{3,4}[pi]\)|\[[^\]]*\])")
+
 ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 
 
 class Channel:
-    __slots__ = ("extinf", "opts", "url", "name", "group", "headers", "reason")
+    __slots__ = ("extinf", "opts", "url", "name", "group", "headers", "reason",
+                 "lang", "attrs", "quality", "geo", "group_ru", "key", "speed", "chno")
 
-    def __init__(self, extinf, opts, url):
+    def __init__(self, extinf, opts, url, lang=""):
         self.extinf = extinf
         self.opts = opts
         self.url = url
         self.name = extinf.rsplit(",", 1)[-1].strip()
-        attrs = dict(ATTR_RE.findall(extinf))
+        attrs = dict(ATTR_RE.findall(extinf.rsplit(",", 1)[0]))
+        self.attrs = attrs
         self.group = attrs.get("group-title", "")
+        self.lang = lang
+        m = QUALITY_RE.search(self.name)
+        self.quality = int(m.group(1)) if m else 0
+        self.geo = "[geo-blocked]" in self.name.lower()
+        first = self.group.split(";")[0].strip().lower()
+        self.group_ru = GROUP_MAP.get(first, "Разное")
+        self.speed = 0.0
+        try:
+            self.chno = int(attrs.get("tvg-chno", "") or 9999)
+        except ValueError:
+            self.chno = 9999
+        clean = CIRCLED_RE.sub("", TAG_RE.sub("", self.name)).strip() or self.name
+        self.name = clean
+        tid = attrs.get("tvg-id", "").split("@")[0].lower()
+        self.key = tid or re.sub(r"\W+", "", clean.lower())
         self.headers = {"User-Agent": DEFAULT_UA}
         for o in opts:
             low = o.lower()
@@ -85,10 +137,16 @@ class Channel:
         self.reason = ""
 
     def to_m3u(self):
-        return "\n".join([self.extinf, *self.opts, self.url])
+        parts = ["#EXTINF:-1"]
+        for k in ("tvg-id", "tvg-name", "tvg-logo"):
+            if self.attrs.get(k):
+                parts.append(f'{k}="{self.attrs[k]}"')
+        parts.append(f'group-title="{self.group_ru}"')  # group_ru задаётся в main()
+        extinf = " ".join(parts) + "," + self.name
+        return "\n".join([extinf, *self.opts, self.url])
 
 
-def parse_m3u(text):
+def parse_m3u(text, lang=""):
     channels, extinf, opts = [], None, []
     for raw in text.splitlines():
         line = raw.strip()
@@ -102,7 +160,7 @@ def parse_m3u(text):
         elif line.startswith("#"):
             continue
         elif extinf and line.startswith("http"):
-            channels.append(Channel(extinf, opts, line))
+            channels.append(Channel(extinf, opts, line, lang))
             extinf, opts = None, []
     return channels
 
@@ -116,77 +174,241 @@ def keep(ch, cfg):
     banned = {g.lower() for g in cfg["exclude_groups"]}
     if banned.intersection(groups):
         return False
+    if cfg["drop_geo_blocked"] and ch.geo:
+        return False
     if cfg["exclude_name_regex"] and re.search(cfg["exclude_name_regex"], ch.name):
         return False
     return True
 
 
 # ---------- проверка потоков ----------
+#
+# Канал считается рабочим, только если:
+#   1) плейлист и видеосегмент реально скачиваются;
+#   2) в потоке есть звуковая дорожка (по CODECS, EXT-X-MEDIA или по самому сегменту);
+#   3) сегмент скачивается заметно быстрее, чем длится (иначе на ТВ будет буферизация);
+#   4) от первого запроса до первого сегмента проходит не больше max_startup_seconds.
+
+AUDIO_CODECS = ("mp4a", "ac-3", "ec-3", "opus", "mp3", "aac", "dts", "flac")
+TS_AUDIO_TYPES = {0x03, 0x04, 0x0F, 0x11, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x8A}
+TS_AUDIO_DESCR = {0x6A, 0x7A, 0x7B, 0x7C}  # AC-3, E-AC-3, DTS, AAC в private stream
+
+
+class Check:
+    """Состояние одной проверки канала."""
+
+    def __init__(self, session, headers, cfg):
+        self.session, self.headers, self.cfg = session, headers, cfg
+        self.started = time.monotonic()
+        self.codecs = None        # строка CODECS из master-плейлиста
+        self.audio_group = False  # есть отдельная аудиодорожка EXT-X-MEDIA
+        self.bandwidth = 0
+        self.speed = 0.0          # во сколько раз быстрее реального времени
+
+    async def get(self, url, limit=None):
+        left = self.cfg["timeout"] - (time.monotonic() - self.started) + 2
+        t = aiohttp.ClientTimeout(total=max(left, 2), sock_connect=6)
+        async with self.session.get(url, headers=self.headers, timeout=t, allow_redirects=True) as r:
+            data = await r.content.read(limit) if limit else await r.read()
+            return r.status, r.headers.get("Content-Type", ""), data, str(r.url), r.headers.get("Content-Length")
+
 
 async def get(session, url, headers, timeout, limit=None):
-    """Возвращает (status, content_type, первые байты)."""
     t = aiohttp.ClientTimeout(total=timeout)
     async with session.get(url, headers=headers, timeout=t, allow_redirects=True) as r:
         data = await r.content.read(limit) if limit else await r.read()
         return r.status, r.headers.get("Content-Type", ""), data, str(r.url)
 
 
-def first_uri(playlist_text, base_url, master):
-    """Для master-плейлиста — первый вариант качества, для медиа — последний сегмент."""
-    lines = [l.strip() for l in playlist_text.splitlines()]
-    if master:
-        for i, l in enumerate(lines):
-            if l.startswith("#EXT-X-STREAM-INF"):
-                for nxt in lines[i + 1:]:
-                    if nxt and not nxt.startswith("#"):
-                        return urljoin(base_url, nxt)
+def parse_attr_list(line):
+    return dict(re.findall(r'([A-Z0-9-]+)=("[^"]*"|[^,]*)', line.split(":", 1)[1])) if ":" in line else {}
+
+
+def pick_variant(text, base_url):
+    """Первый вариант качества (с него начинает плеер) и его атрибуты."""
+    lines = [l.strip() for l in text.splitlines()]
+    for i, l in enumerate(lines):
+        if l.startswith("#EXT-X-STREAM-INF"):
+            attrs = {k: v.strip('"') for k, v in parse_attr_list(l).items()}
+            for nxt in lines[i + 1:]:
+                if nxt and not nxt.startswith("#"):
+                    return urljoin(base_url, nxt), attrs
+    return None, {}
+
+
+def last_segment(text, base_url):
+    """Последний (самый свежий) сегмент, его длительность и init-сегмент fMP4."""
+    lines = [l.strip() for l in text.splitlines()]
+    seg, dur, init = None, 0.0, None
+    cur = 0.0
+    for l in lines:
+        if l.startswith("#EXTINF:"):
+            try:
+                cur = float(l[8:].split(",")[0])
+            except ValueError:
+                cur = 0.0
+        elif l.startswith("#EXT-X-MAP"):
+            uri = parse_attr_list(l).get("URI", "").strip('"')
+            if uri:
+                init = urljoin(base_url, uri)
+        elif l and not l.startswith("#"):
+            seg, dur = urljoin(base_url, l), cur
+    return seg, dur, init
+
+
+def ts_has_audio(data):
+    """True/False — есть ли звук по таблицам MPEG-TS; None — не удалось понять."""
+    start = data.find(b"\x47")
+    pmt_pids, found_pmt = set(), False
+    i = start
+    while 0 <= i and i + 188 <= len(data):
+        if data[i] != 0x47:
+            j = data.find(b"\x47", i + 1)
+            if j < 0:
+                break
+            i = j
+            continue
+        pkt = data[i:i + 188]
+        i += 188
+        pusi = pkt[1] & 0x40
+        pid = ((pkt[1] & 0x1F) << 8) | pkt[2]
+        afc = (pkt[3] >> 4) & 3
+        off = 4
+        if afc in (2, 3):
+            off += 1 + pkt[4]
+        if afc == 2 or off >= 188 or not pusi:
+            continue
+        off += 1 + pkt[off]  # pointer field
+        if off + 3 > 188:
+            continue
+        table = pkt[off]
+        sec_len = ((pkt[off + 1] & 0x0F) << 8) | pkt[off + 2]
+        sec = pkt[off:off + 3 + sec_len]
+        if pid == 0 and table == 0x00:
+            for k in range(8, len(sec) - 4, 4):
+                if (sec[k] << 8 | sec[k + 1]) != 0:
+                    pmt_pids.add(((sec[k + 2] & 0x1F) << 8) | sec[k + 3])
+        elif pid in pmt_pids and table == 0x02 and len(sec) > 12:
+            found_pmt = True
+            pil = ((sec[10] & 0x0F) << 8) | sec[11]
+            k = 12 + pil
+            while k + 5 <= len(sec) - 4:
+                stype = sec[k]
+                es_len = ((sec[k + 3] & 0x0F) << 8) | sec[k + 4]
+                if stype in TS_AUDIO_TYPES:
+                    return True
+                if stype == 0x06:
+                    d = k + 5
+                    while d + 2 <= k + 5 + es_len:
+                        if sec[d] in TS_AUDIO_DESCR:
+                            return True
+                        d += 2 + sec[d + 1]
+                k += 5 + es_len
+    return False if found_pmt else None
+
+
+def mp4_has_audio(data):
+    if b"moov" not in data and b"moof" not in data:
         return None
-    segs = [l for l in lines if l and not l.startswith("#")]
-    return urljoin(base_url, segs[-1]) if segs else None
+    return any(tag in data for tag in (b"mp4a", b"ac-3", b"ec-3", b"Opus", b"fLaC", b"soun"))
 
 
-async def check_hls(session, text, base_url, headers, timeout, depth=0):
+async def check_hls(c, text, base_url, depth=0):
     if depth > 3:
         return False, "слишком много вложенных плейлистов"
     if "#EXT-X-STREAM-INF" in text:
-        variant = first_uri(text, base_url, master=True)
+        variant, attrs = pick_variant(text, base_url)
         if not variant:
             return False, "пустой master-плейлист"
-        st, _, data, final = await get(session, variant, headers, timeout, 200_000)
+        c.codecs = attrs.get("CODECS") or c.codecs
+        c.bandwidth = int(attrs.get("BANDWIDTH", "0") or 0) or c.bandwidth
+        if attrs.get("AUDIO") and f'GROUP-ID="{attrs["AUDIO"]}"' in text and "TYPE=AUDIO" in text:
+            c.audio_group = True
+        st, _, data, final, _ = await c.get(variant, 300_000)
         if st != 200:
             return False, f"вариант качества: HTTP {st}"
-        return await check_hls(session, data.decode("utf-8", "ignore"), final, headers, timeout, depth + 1)
-    seg = first_uri(text, base_url, master=False)
+        return await check_hls(c, data.decode("utf-8", "ignore"), final, depth + 1)
+
+    seg, dur, init = last_segment(text, base_url)
     if not seg:
         return False, "в плейлисте нет сегментов"
     if seg.split("?")[0].endswith((".m3u8", ".m3u")):
-        st, _, data, final = await get(session, seg, headers, timeout, 200_000)
+        st, _, data, final, _ = await c.get(seg, 300_000)
         if st != 200:
             return False, f"вложенный плейлист: HTTP {st}"
-        return await check_hls(session, data.decode("utf-8", "ignore"), final, headers, timeout, depth + 1)
-    st, _, data, _ = await get(session, seg, headers, timeout, 4096)
+        return await check_hls(c, data.decode("utf-8", "ignore"), final, depth + 1)
+
+    # звук по описанию потока
+    audio = None
+    if c.audio_group:
+        audio = True
+    elif c.codecs:
+        audio = any(a in c.codecs.lower() for a in AUDIO_CODECS)
+
+    # скачиваем сегмент и меряем скорость
+    limit = c.cfg["max_segment_bytes"]
+    t0 = time.monotonic()
+    st, _, data, _, clen = await c.get(seg, limit)
+    elapsed = max(time.monotonic() - t0, 0.01)
     if st not in (200, 206) or len(data) < 188:
         return False, f"сегмент: HTTP {st}, {len(data)} байт"
+    if time.monotonic() - c.started > c.cfg["max_startup_seconds"]:
+        return False, "долго запускается"
+
+    rate = len(data) * 8 / elapsed  # бит/с
+    need = 0
+    if dur > 0 and clen and clen.isdigit():
+        need = int(clen) * 8 / dur
+    elif c.bandwidth:
+        need = c.bandwidth
+    if need and len(data) > 100_000:
+        c.speed = rate / need
+        if c.speed < c.cfg["min_speed_ratio"]:
+            return False, "медленно грузится (будет буферизация)"
+
+    if audio is None:
+        audio = ts_has_audio(data) if data[:1] == b"\x47" or b"\x47" in data[:400] else None
+        if audio is None and init:
+            try:
+                ist, _, idata, _, _ = await c.get(init, 200_000)
+                if ist == 200:
+                    audio = mp4_has_audio(idata)
+            except Exception:  # noqa: BLE001
+                pass
+        if audio is None:
+            audio = mp4_has_audio(data)
+    if audio is False:
+        return False, "нет звука"
     return True, ""
 
 
-async def check_channel(session, ch, timeout):
+async def check_channel(session, ch, cfg):
+    c = Check(session, ch.headers, cfg)
     try:
-        st, ctype, data, final = await get(session, ch.url, ch.headers, timeout, 200_000)
+        path = ch.url.split("?")[0].lower()
+        if path.endswith(".mpd"):
+            return False, "формат DASH (.mpd) не поддерживается на Apple TV"
+        if any(h in ch.url for h in ("youtube.com", "youtu.be", "twitch.tv")):
+            return False, "ссылка на YouTube/Twitch, не прямой поток"
+        st, ctype, data, final, _ = await c.get(ch.url, 300_000)
         if st != 200:
             return False, f"HTTP {st}"
         head = data[:7].decode("latin-1", "ignore")
         if head.startswith("#EXTM3U") or "mpegurl" in ctype.lower():
-            return await check_hls(session, data.decode("utf-8", "ignore"), final, ch.headers, timeout)
+            ok, reason = await check_hls(c, data.decode("utf-8", "ignore"), final)
+            ch.speed = c.speed
+            return ok, reason
         if "text/html" in ctype.lower():
             return False, "вместо видео отдаётся веб-страница"
         if len(data) < 188:
             return False, "поток пустой"
+        if ts_has_audio(data) is False:
+            return False, "нет звука"
         return True, ""
     except asyncio.TimeoutError:
         return False, "таймаут"
     except aiohttp.ClientError as e:
-        return False, type(e).__name__
+        return False, f"ошибка соединения ({type(e).__name__})"
     except Exception as e:  # noqa: BLE001
         return False, f"ошибка: {type(e).__name__}"
 
@@ -196,28 +418,38 @@ async def check_all(session, channels, cfg):
 
     async def one(ch):
         async with sem:
-            ok, reason = await check_channel(session, ch, cfg["timeout"])
+            ok, reason = await check_channel(session, ch, cfg)
             ch.reason = reason
             return ok
 
-    alive, pending = [], channels
-    for attempt in range(cfg["retries"] + 1):
-        results = await asyncio.gather(*(one(c) for c in pending))
-        alive += [c for c, ok in zip(pending, results) if ok]
-        pending = [c for c, ok in zip(pending, results) if not ok]
-        if not pending:
+    def network_fail(c):
+        return c.reason == "таймаут" or c.reason.startswith(("ошибка соединения", "HTTP 5"))
+
+    results = await asyncio.gather(*(one(c) for c in channels))
+    alive = [c for c, ok in zip(channels, results) if ok]
+    dead = [c for c, ok in zip(channels, results) if not ok]
+    # повторяем только сетевые сбои: "нет звука" или 404 от повтора не исправятся
+    for _ in range(cfg["retries"]):
+        retry = [c for c in dead if network_fail(c)]
+        if not retry:
             break
-        if attempt < cfg["retries"]:
-            await asyncio.sleep(5)
-    return alive, pending
+        await asyncio.sleep(5)
+        res = await asyncio.gather(*(one(c) for c in retry))
+        alive += [c for c, ok in zip(retry, res) if ok]
+        dead = [c for c in dead if not network_fail(c)] + [c for c, ok in zip(retry, res) if not ok]
+    return alive, dead
 
 
 # ---------- главный сценарий ----------
 
+STATE = BASE / "state.json"
+
+
 def previous_count(path):
-    if not path.exists():
-        return 0
-    return sum(1 for l in path.read_text(encoding="utf-8").splitlines() if l.startswith("#EXTINF"))
+    # сколько каналов было в основном плейлисте в прошлый раз
+    if STATE.exists():
+        return json.loads(STATE.read_text(encoding="utf-8")).get("main_count", 0)
+    return 0
 
 
 async def main():
@@ -229,10 +461,19 @@ async def main():
     async with aiohttp.ClientSession(connector=connector) as session:
         # 1. Источники
         channels, seen, src_stats = [], set(), []
-        for src in cfg["sources"]:
+        for item in cfg["sources"]:
+            src = item["url"] if isinstance(item, dict) else item
+            lang = item.get("lang", "") if isinstance(item, dict) else ""
             try:
                 st, _, data, _ = await get(session, src, {"User-Agent": DEFAULT_UA}, 30)
-                items = parse_m3u(data.decode("utf-8", "ignore")) if st == 200 else []
+                items = parse_m3u(data.decode("utf-8", "ignore"), lang) if st == 200 else []
+                if isinstance(item, dict):
+                    by_group = item.get("lang_by_group", {})
+                    only = set(item.get("only_groups", []))
+                    if only:
+                        items = [c for c in items if c.group in only]
+                    for c in items:
+                        c.lang = by_group.get(c.group, c.lang)
             except Exception as e:  # noqa: BLE001
                 st, items = type(e).__name__, []
             src_stats.append((src, st, len(items)))
@@ -246,12 +487,37 @@ async def main():
         # 2. Проверка
         alive, dead = await check_all(session, channels, cfg)
 
-    alive.sort(key=lambda c: (c.group.lower(), c.name.lower()))
     print(f"Рабочих: {len(alive)}, нерабочих: {len(dead)}")
+
+    # Один канал — одна строка: оставляем самое высокое качество
+    if cfg["dedupe"]:
+        main_keys = {c.key for c in alive if c.lang in cfg["main_langs"]}
+        chno = {}
+        for c in alive:
+            chno[c.key] = min(chno.get(c.key, 9999), c.chno)
+        best = {}
+        for c in alive:
+            if c.key in main_keys:
+                c.lang = cfg["main_langs"][0]
+            c.chno = chno[c.key]
+            b = best.get(c.key)
+            if b is None or (c.quality, c.speed) > (b.quality, b.speed):
+                best[c.key] = c
+        alive = list(best.values())
+        print(f"После удаления дублей: {len(alive)}")
+
+    main_langs = set(cfg["main_langs"])
+    # сначала «На русском», внутри: федеральные по номеру кнопки, затем по жанрам и имени
+    alive.sort(key=lambda c: (c.lang not in main_langs, c.chno,
+                              GROUP_ORDER.get(c.group_ru, 99), c.name.lower()))
+    main = [c for c in alive if c.lang in main_langs]
+    for c in alive:
+        c.group_ru = cfg["group_main"] if c.lang in main_langs else cfg["group_other"]
+    print(f"На русском: {len(main)}, остальные: {len(alive) - len(main)}")
 
     # 3. Защита от пустого/обрушенного плейлиста
     prev = previous_count(out_path)
-    too_few = len(alive) < cfg["min_channels"] or (prev and len(alive) < prev * cfg["min_ratio_vs_previous"])
+    too_few = len(main) < cfg["min_channels"] or (prev and len(main) < prev * cfg["min_ratio_vs_previous"])
 
     # 4. Отчёт
     reasons = {}
@@ -266,7 +532,14 @@ async def main():
         "| Источник | Ответ | Каналов |", "|---|---|---|",
         *[f"| {s} | {st} | {n} |" for s, st, n in src_stats],
         "",
-        f"Проверено: **{len(channels)}**, рабочих: **{len(alive)}**, в прошлый раз: {prev}.",
+        f"Проверено: **{len(channels)}**, рабочих без дублей: **{len(alive)}**.",
+        f"Русских каналов в прошлый раз: {prev}.",
+        "",
+        f"Папка «{cfg['group_main']}»: **{len(main)}**, папка «{cfg['group_other']}»: **{len(alive) - len(main)}**.",
+        "",
+        f"## {cfg['group_main']}",
+        "",
+        ", ".join(c.name for c in main),
         "",
     ]
     if too_few:
@@ -285,6 +558,8 @@ async def main():
         header += f' url-tvg="{cfg["epg_url"]}" x-tvg-url="{cfg["epg_url"]}"'
     out_path.write_text(header + "\n" + "\n".join(c.to_m3u() for c in alive) + "\n", encoding="utf-8")
     print(f"Сохранено: {out_path}")
+    STATE.write_text(json.dumps({"main_count": len(main)}), encoding="utf-8")
+
     return 0
 
 
