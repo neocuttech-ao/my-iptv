@@ -1,18 +1,18 @@
 # Отчёт о последнем обновлении
 
-Время (UTC): 2026-12-30 23:32, длительность 151 с
+Время (UTC): 2026-12-31 06:30, длительность 143 с
 
 | Источник | Ответ | Каналов |
 |---|---|---|
 | https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8 | 200 | 263 |
-| https://iptv-org.github.io/iptv/languages/rus.m3u | 200 | 553 |
-| https://iptv-org.github.io/iptv/countries/ru.m3u | 200 | 427 |
+| https://iptv-org.github.io/iptv/languages/rus.m3u | 200 | 554 |
+| https://iptv-org.github.io/iptv/countries/ru.m3u | 200 | 428 |
 | https://iptv-org.github.io/iptv/languages/eng.m3u | 200 | 2934 |
 
-Проверено: **3386**, рабочих без дублей: **1755**.
-Русских каналов в прошлый раз: 294.
+Проверено: **3389**, рабочих без дублей: **1771**.
+Русских каналов в прошлый раз: 293.
 
-Папка «На русском»: **293**, папка «Остальные»: **1462**.
+Папка «На русском»: **298**, папка «Остальные»: **1473**.
 
 ## Закреплённые каналы
 
@@ -28,53 +28,48 @@
 
 ## На русском
 
-Первый канал, ТНТ, СТС, Пятница!, Суббота!, Россия 1, Россия-Культура, Звезда, Мир, 360°, 555, 86, Abaza TV, AIST TV, Aris 24, Arktika 24, Bashkortostan 24, Channel 10 (Russia), Channel 12, Channel 5 International, Channel 8 Novosibirsk, Channel-16, Enisey, Eurasia, Groznyj, Gubernia Samara, Ingushetia, Istoki, Kavkaz 24, Kongress TV, Kuraj-TV, Moskva. Doveriye, MTV Volgograd, Nika TV, NTM, NTS, NTV (Russia) HD, NVK Sakha, OSN, Radio Rossii, Rossiya 1 Vainah, RTR-Planeta Asia, RTVi, Samara 24, Sibir 24, Sochi Live, Sochi24, Soyuzny, Tavriya, Telekanal Krasnodar, TV BRICS Russian, Ural 24, Vostok 24, YaPervyy, Za! TV, Zapad 24, Zvezda HD, Белгород 24, Москва 24, Нижний Новгород 24, 360 Новости, Crimea 24, Izvestia, Mir 24, Pervyy Respublikanskiy, Russia-24, Tolk, Vesti FM, ANTENNA 2000s Movies, ANTENNA Adventure, ANTENNA Amoral, ANTENNA China & Hong Kong, ANTENNA Crime, ANTENNA Detective, ANTENNA Disaster Movies, ANTENNA Epics & Legends, ANTENNA Fantasy, ANTENNA German Cinema, ANTENNA History Movies, ANTENNA Horror, ANTENNA Korean Cinema, ANTENNA Mafia & Gangsters, ANTENNA Martial Arts, ANTENNA Monsters & Zombies, ANTENNA New Releases, ANTENNA War, ANTENNA Westerns, Bollywood HD, City Eden KinoAction, City Eden KinoDetektiv, City Eden KinoKlassika, City Eden KinoMistika, Dorama, Horoshee Kino, Indiyskoye Kino, Kino 1, Kinoman, Kinomix, Kinopremyera, Kinosemja, Kinoseriya, Kinouzhas, Muzhskoe kino, Muzhskoy HD, Nashe Novoe Kino, Smotrim 100% Gorkogo, Star Cinema, Star Family, TV1000 Russian Kino Global, viju TV1000, viju TV1000 russkoe, 5 minut tishiny, A2, Balabol, Nevskiy, NTV Series, Perviy otdel, Pes, Shef, Skoraya pomoshch, Smotrim 100% Lyubov, Smotrim 100% Muzhskoe, ANTENNA Kids, Carousel, Cartoon Classics, Smile TV, Smotrim 100% Detskoe, Tamyr, ANTENNA Anime, ANTENNA Cartoons, Tooku, ANTENNA Family, Astrahan.Ru Sport, FON TV, Match! Ultra, MMA-TV.com, Sportivnyy, Volleyball, Nano HD, Smotrim 100% Fakty, The Explorers, Nasha Tema, Okhota i rybalka, .red HD, OTV-Prim, Smotrim 100% k 1, Smotrim 100% Prazdnik, Smotrim 100% Talk-show, Tvoe TV, U, ANTENNA Action Comedy, ANTENNA Comedy, ANTENNA Horror Comedy, KVN TV, Tvoye TV Yumor, A1, BRIDGE, City Eden Classic Music, DanceHits80, FON Music, Maidan, Muz Soyuz, Muzyka 1, Muzyka Kino, RU.TV, Shanson TV SD, Strana FM, ANTENNA 70s Movies, ANTENNA 80s Movies, ANTENNA Hollywood Classics, ANTENNA Noir, Smotrim 100% Klassika, Domashniy, FashionTV (Russia), NTV Style, Otkritiy mir. Zdorove, Kulinar TV, Avto24, Pro Business, RBK-TV, Home 4K, 3ABN Russia, Hope Channel Russia, Huzur TV, Soyuz, Spas, Magnat, Moy mir, Shopping Live, Vitrina TV, Yuvelirochka, Astrahan.Ru TV, Big Asia, BST, Dagestan, NST, NTV Law, Prima (Russia), Prodvizhenie, Prosveshchenie, Red Line, S1, Salyam, Samara-GIS, Sankt-Peterburg HD, Sever, Shchyolkovskoe TV, Smotrim 100% Serial, Surgut 24, Svoyo TV, T24, TeleDom, Telplus, TKR, TNV-Planet, TNV-Tatarstan, Tonus, TV Centr, TV PRO, Ugra-TV, Univer TV, Unknown Russia, Vmeste-RF, Volga, Volgograd 24, Zagorodnaya Zhizn, Zvezda Plus HD, Архыз 24, Астрахан 24, Ветта 24, Министерство Идей, Мир Белогорья, Соловьёв Live, Якутия 24, First Music Channel, СТВ, Apsua TV, Arirang TV, Belarus-4 Gomel, Belsat TV, Black Sea TV, Inter+ HD, Jibek Joly HD, KTK HD, Lugansk 24, Moldova 1, Moldova 2, Pervyy gorodskoy. Odessa, Radio Mir, Rika TV, RTVi US, Silk Way, Ulytau, UTRK, CGTN Russian, Channel 9 (Israel), Current Time TV, DW Russian, Euronews Russian, FREEDOM, Obshchestvennoe Nezavisimoe Televidenie, Bollywood HD Russia, FilmUADrama, Viasat Kino (Ukraine), Viasat Kino Action, Viasat Kino World, Viasat Epic Drama Ukraine, BabyFirst, Balastan, FightBox, DocuBox Russia, Love Nature HD, Chasse & Peche, ETV+, OTV (Estonia), Viasat Kino Comedy, First Music Channel Russia, Hit FM, Patefona TV, Madaniyat, 100% NEWS, MyZen TV, Rada TV, Angel TV Russian, Life TV (Estonia), Mana Tserkov' Onlayn, TV Mana Russkiy, Dacha, RAZ 3 International, TVRUS, Vitebsk, Вести ФМ, Смотрим: Честный Детектив
+Первый канал, ТНТ, СТС, Пятница!, Суббота!, Россия 1, Россия-Культура, Звезда, Мир, 360°, 555, 86, Abaza TV, AIST TV, Aris 24, Arktika 24, Bashkortostan 24, Channel 10 (Russia), Channel 12, Channel 5 International, Channel 8 Novosibirsk, Channel-16, Enisey, Eurasia, Groznyj, Gubernia Samara, Ingushetia, Istoki, Kavkaz 24, Kongress TV, Kuraj-TV, Moskva. Doveriye, MTV Volgograd, Nika TV, NTM, NTS, NTV (Russia) HD, NVK Sakha, OSN, Radio Rossii, Rossiya 1 Vainah, RTR-Planeta Asia, RTVi, Samara 24, Sibir 24, Sochi Live, Sochi24, Soyuzny, Tavriya, Telekanal Krasnodar, TV BRICS Russian, Ural 24, Vostok 24, YaPervyy, Za! TV, Zapad 24, Zvezda HD, Белгород 24, Москва 24, Нижний Новгород 24, 360 Новости, Crimea 24, Izvestia, Mir 24, Pervyy Respublikanskiy, Russia-24, Tolk, Vesti FM, ANTENNA 2000s Movies, ANTENNA Adventure, ANTENNA Amoral, ANTENNA China & Hong Kong, ANTENNA Crime, ANTENNA Detective, ANTENNA Disaster Movies, ANTENNA Epics & Legends, ANTENNA Fantasy, ANTENNA German Cinema, ANTENNA History Movies, ANTENNA Horror, ANTENNA Korean Cinema, ANTENNA Mafia & Gangsters, ANTENNA Martial Arts, ANTENNA Monsters & Zombies, ANTENNA New Releases, ANTENNA War, ANTENNA Westerns, Bollywood HD, City Eden KinoAction, City Eden KinoDetektiv, City Eden KinoKlassika, City Eden KinoMistika, Dorama, Horoshee Kino, Indiyskoye Kino, Kino 1, Kinoman, Kinomix, Kinopremyera, Kinosemja, Kinoseriya, Kinouzhas, Muzhskoe kino, Muzhskoy HD, Nashe Novoe Kino, Smotrim 100% Gorkogo, Star Cinema, Star Family, TV1000 Russian Kino Global, viju TV1000, viju TV1000 russkoe, 5 minut tishiny, A2, Balabol, Nevskiy, NTV Series, Perviy otdel, Pes, Shef, Skoraya pomoshch, Smotrim 100% Lyubov, Smotrim 100% Muzhskoe, ANTENNA Kids, Carousel, Cartoon Classics, Smile TV, Smotrim 100% Detskoe, Tamyr, ANTENNA Anime, ANTENNA Cartoons, Tooku, ANTENNA Family, Astrahan.Ru Sport, FON TV, Match! Ultra, MMA-TV.com, Sportivnyy, Volleyball, Nano HD, RT Documentary Russian, Smotrim 100% Fakty, The Explorers, Nasha Tema, Okhota i rybalka, .red HD, OTV-Prim, Smotrim 100% k 1, Smotrim 100% Prazdnik, Smotrim 100% Talk-show, Tvoe TV, U, ANTENNA Action Comedy, ANTENNA Comedy, ANTENNA Horror Comedy, KVN TV, Tvoye TV Yumor, A1, BRIDGE, City Eden Classic Music, DanceHits80, FON Music, Maidan, Muz Soyuz, Muzyka 1, Muzyka Kino, RU.TV, Shanson TV SD, Strana FM, ANTENNA 70s Movies, ANTENNA 80s Movies, ANTENNA Hollywood Classics, ANTENNA Noir, Smotrim 100% Klassika, Domashniy, FashionTV (Russia), NTV Style, Otkritiy mir. Zdorove, Kulinar TV, Avto24, Pro Business, RBK-TV, Home 4K, 3ABN Russia, Hope Channel Russia, Huzur TV, Soyuz, Spas, Leomax 24, Magnat, Moy mir, Shopping Live, Vitrina TV, Yuvelirochka, Astrahan.Ru TV, Big Asia, BST, Dagestan, Novogodni, NST, NTV Law, Prima (Russia), Prodvizhenie, Prosveshchenie, Red Line, S1, Salyam, Samara-GIS, Sankt-Peterburg HD, Sever, Shchyolkovskoe TV, Smotrim 100% Serial, Surgut 24, Svoyo TV, T24, TeleDom, Telplus, TKR, TNV-Planet, TNV-Tatarstan, Tonus, TV Centr, TV PRO, Ugra-TV, Univer TV, Unknown Russia, Vmeste-RF, Volga, Volgograd 24, Zagorodnaya Zhizn, Zvezda Plus HD, Архыз 24, Астрахан 24, Ветта 24, Министерство Идей, Мир Белогорья, Соловьёв Live, Якутия 24, First Music Channel, СТВ, Apsua TV, Arirang TV, ARTN TV, Belarus-4 Gomel, Belsat TV, Black Sea TV, Inter+ HD, Jibek Joly HD, KTK HD, Lugansk 24, Moldova 1, Moldova 2, Pervyy gorodskoy. Odessa, Radio Mir, Rika TV, RTVi US, Silk Way, Ulytau, UTRK, CGTN Russian, Channel 9 (Israel), Current Time TV, DW Russian, Euronews Russian, FREEDOM, Obshchestvennoe Nezavisimoe Televidenie, Bollywood HD Russia, FilmUADrama, Viasat Kino (Ukraine), Viasat Kino Action, Viasat Kino World, Viasat Epic Drama Ukraine, BabyFirst, Balastan, FightBox, DocuBox Russia, Love Nature HD, Chasse & Peche, ETV+, OTV (Estonia), Viasat Kino Comedy, First Music Channel Russia, Hit FM, Patefona TV, Madaniyat, 100% NEWS, MyZen TV, Rada TV, Angel TV Russian, Life TV (Estonia), Mana Tserkov' Onlayn, TV Mana Russkiy, Dacha, RAZ 3 International, TDK 42, TVRUS, Vitebsk, Вести ФМ, Смотрим: Честный Детектив
 
 ## Почему отсеяны
 
 | Причина | Каналов |
 |---|---|
-| HTTP 429 | 528 |
-| таймаут | 187 |
-| HTTP 403 | 161 |
-| HTTP 404 | 161 |
+| HTTP 429 | 530 |
+| таймаут | 192 |
+| HTTP 403 | 164 |
+| HTTP 404 | 157 |
 | ошибка соединения (ClientConnectorDNSError) | 47 |
-| ошибка соединения (ClientConnectorCertificateError) | 32 |
-| HTTP 503 | 30 |
-| сегмент: HTTP 403 | 26 |
-| вариант качества: HTTP 404 | 24 |
-| сегмент: HTTP 404 | 23 |
-| нет звука | 23 |
+| ошибка соединения (ClientConnectorCertificateError) | 31 |
+| HTTP 503 | 29 |
+| сегмент: HTTP 403 | 25 |
+| нет звука | 24 |
+| вариант качества: HTTP 404 | 23 |
 | ошибка соединения (ClientConnectorSSLError) | 21 |
+| сегмент: HTTP 404 | 20 |
 | ссылка на YouTube/Twitch, не прямой поток | 19 |
-| в плейлисте нет сегментов | 17 |
-| HTTP 401 | 15 |
+| в плейлисте нет сегментов | 16 |
 | формат DASH (.mpd) не поддерживается на Apple TV | 13 |
+| HTTP 401 | 12 |
 | HTTP 400 | 9 |
 | ошибка соединения (ServerDisconnectedError) | 9 |
-| пустой master-плейлист | 8 |
 | HTTP 204 | 8 |
 | HTTP 502 | 8 |
 | ошибка соединения (ClientConnectorError) | 7 |
 | вместо видео отдаётся веб-страница | 6 |
 | ошибка соединения (ClientOSError) | 4 |
 | вариант качества: HTTP 403 | 3 |
-| долго запускается | 3 |
-| сегмент: HTTP 400 | 2 |
+| поток пустой | 3 |
+| пустой master-плейлист | 3 |
 | HTTP 410 | 2 |
-| сегмент пустой | 2 |
-| поток пустой | 2 |
 | HTTP 421 | 2 |
+| сегмент: HTTP 502 | 2 |
 | вариант качества: HTTP 410 | 1 |
 | HTTP 206 | 1 |
 | сегмент: HTTP 503 | 1 |
-| сегмент: HTTP 302 | 1 |
+| сегмент пустой | 1 |
 | вариант качества: HTTP 504 | 1 |
-| вариант качества: HTTP 503 | 1 |
-| HTTP 406 | 1 |
-| сегмент: HTTP 502 | 1 |
+| долго запускается | 1 |
 | HTTP 504 | 1 |
-| слишком много вложенных плейлистов | 1 |
 | HTTP 523 | 1 |
 | HTTP 500 | 1 |
 
@@ -128,7 +123,6 @@
 | Amedia Premium | таймаут | `http://31.148.48.15/Amedia_Premium_HD/index.m3u8` |
 | Ani | таймаут | `http://46.32.176.50/anitv/index.m3u8` |
 | ART | нет звука | `http://89.104.114.24:8080/art/index.m3u8` |
-| ARTN TV | HTTP 403 | `https://streamer1.connectto.com/ARTN_mobile/index.m3u8` |
 | ATR | таймаут | `https://atr-live.cdn-01.cosmonova.net.ua/hls/atr_ua_hi/index.m3u8` |
 | Auto Plus | таймаут | `http://31.148.48.15/Avto_Plus/index.m3u8` |
 | Baby Time | нет звука | `http://178.134.1.158:8081/babytime/index.m3u8` |
@@ -208,8 +202,6 @@
 | LDPR TV | таймаут | `http://46.46.143.222:1935/live/mp4:ldpr.stream/playlist.m3u8` |
 | Legendarnyy 24 | ошибка соединения (ClientConnectorCertificateError) | `https://sevas.1tvcrimea.ru/legendarniy24.m3u8` |
 | LenTV24 | вместо видео отдаётся веб-страница | `https://player.smotrim.ru/iframe/stream/live_id/3e95d201-f87d-4ac1-8897-db2c66bb9657` |
-| Leomax 24 | таймаут | `https://tvshops.bonus-tv.ru/cdn/shop24/playlist.m3u8` |
-| Love Nature | в плейлисте нет сегментов | `https://jmp2.uk/plu-66df8a29b25d2b0008fc5fe0.m3u8` |
 | Luxe TV | таймаут | `http://103.154.3.101:5001/live/1736.m3u8` |
 | Mama | таймаут | `http://31.148.48.15/Mama/index.m3u8` |
 | Match! Arena | таймаут | `http://31.148.48.15/Match_Arena_HD/index.m3u8` |
@@ -240,7 +232,7 @@
 | Nauka | таймаут | `http://31.148.48.15/Nauka_2.0/index.m3u8` |
 | Next TV | ошибка соединения (ClientConnectorDNSError) | `http://gohoski.fvds.ru:3000/mediabay/601/playlist.m3u8` |
 | Nostalgia (Russia) | HTTP 404 | `http://176.118.197.101/Nostalgiya/index.m3u8` |
-| Novosilky TV | HTTP 404 | `https://filmtvgroup.hopto.org:8080/NovosilkiTB/index.m3u8` |
+| Novosilky TV | таймаут | `https://filmtvgroup.hopto.org:8080/NovosilkiTB/index.m3u8` |
 | NTV (Russia) | HTTP 404 | `http://176.118.197.101/NTV/index.m3u8` |
 | NTV Vitrina | нет звука | `https://cdn.ntv.ru/vitrina/index.m3u8` |
 | NTV-Hit | нет звука | `http://178.134.1.158:8081/ntvhit/index.m3u8` |
@@ -261,7 +253,6 @@
 | Retro | HTTP 404 | `http://176.118.197.101/Retro/index.m3u8` |
 | Rodnoe Kino | таймаут | `http://31.148.48.15/Rodnoe_kino/index.m3u8` |
 | RT Balkan | сегмент: HTTP 404 | `https://rt-srb.rttv.com/dvr/rtbalkan/playlist.m3u8` |
-| RT Documentary Russian | сегмент: HTTP 404 | `https://rt-doc.rttv.com/dvr/rtdru/playlist.m3u8` |
 | RTG TV | таймаут | `http://31.148.48.15/RTG_HD/index.m3u8` |
 | RTN (United States) | ошибка соединения (ClientConnectorError) | `http://4.59.210.197:8815/udp/127.0.0.1:6002` |
 | RU.TV Kids | HTTP 403 | `https://rutvkids.ru/live/efir/index.m3u8` |
@@ -293,7 +284,6 @@
 | SuperGeroi | таймаут | `http://31.148.48.15/Malish_TV/index.m3u8` |
 | Svoboda | HTTP 503 | `http://88.212.15.50/live/svoboda/index.m3u8` |
 | TBN Baltia | сегмент: HTTP 404 | `http://dc.tbnbaltia.eu:8088/dvr/rewind-21600.m3u8` |
-| TDK 42 | HTTP 503 | `https://live-tdk42kz.cdnvideo.ru/tdk42kz/tdk42kz_720.smil/playlist.m3u8` |
 | Teatr | таймаут | `http://31.148.48.15/Sochi_HD/index.m3u8` |
 | Telecafe (Russia) | сегмент: HTTP 403 | `https://cdn4.skygo.mn/live/disk1/Telecafe/HLSv3-FTA/Telecafe.m3u8` |
 | Teleputeshestviya | таймаут | `http://31.148.48.15/Teleputeshestviya/index.m3u8` |
